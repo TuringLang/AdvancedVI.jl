@@ -162,9 +162,12 @@ end
     )
 end
 
-@testset "non-Gaussian density and entropy are unsupported" begin
-    q = MvLocationScaleLowRank([0.0], [1.0], ones(1, 1), Laplace())
+@testset "Gaussian base" begin
+    location = [0.2, -0.1]
+    scale_diag = [2.0, 3.0]
+    scale_factors = reshape([0.4, -0.3], 2, 1)
 
-    @test_throws ArgumentError logpdf(q, [0.0])
-    @test_throws ArgumentError entropy(q)
+    @test_throws ArgumentError MvLocationScaleLowRank(
+        location, scale_diag, scale_factors, Laplace()
+    )
 end
