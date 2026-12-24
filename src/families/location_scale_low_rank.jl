@@ -15,7 +15,7 @@ represented as follows:
   z = scale_diag.*u_diag + scale_factors*u_factors + location
 ```
 
-`entropy` and `logpdf` are available only when `dist` is a `Normal`
+`entropy` and `logpdf` are available only when `dist` is a `Normal` or `NormalCanon`
 distribution. For other base distributions, the low-rank term produces a
 convolution whose density is not implemented.
 """
@@ -36,13 +36,13 @@ Base.size(q::MvLocationScaleLowRank) = size(q.location)
 
 Base.eltype(::Type{<:MvLocationScaleLowRank{D,L,SD,SF}}) where {D,L,SD,SF} = eltype(L)
 
-function StatsBase.entropy(q::MvLocationScaleLowRank{<:Normal})
+function StatsBase.entropy(q::MvLocationScaleLowRank{<:Union{Normal,NormalCanon}})
     (; location, scale_diag, scale_factors, dist) = q
     n_dims = length(location)
     scale_diag2 = scale_diag .* scale_diag
     # `Symmetric` rather than `Hermitian`: Mooncake lacks an `rrule` for the `Hermitian` path.
     UtDinvU = Symmetric(scale_factors' * (scale_factors ./ scale_diag2))
-    logdetΣ = 2 * sum(log.(scale_diag)) + logdet(I + UtDinvU)
+    logdetΣ = 2 * sum(log.(abs.(scale_diag))) + logdet(I + UtDinvU)
     return n_dims * convert(eltype(location), entropy(dist)) + logdetΣ / 2
 end
 
@@ -51,7 +51,7 @@ function StatsBase.entropy(q::MvLocationScaleLowRank)
 end
 
 function Distributions.logpdf(
-    q::MvLocationScaleLowRank{<:Normal},
+    q::MvLocationScaleLowRank{<:Union{Normal,NormalCanon}},
     z::AbstractVector{<:Real};
     non_differentiable::Bool=false,
     non_differntiable::Union{Nothing,Bool}=nothing,
@@ -69,7 +69,7 @@ function Distributions.logpdf(
 
     scale2chol = if non_differentiable
         # Fast O(kd^2) path (not supported by most current AD frameworks):
-        scale2chol = Cholesky(LowerTriangular(diagm(scale_diag)))
+        scale2chol = Cholesky(LowerTriangular(diagm(abs.(scale_diag))))
         n_factors = size(scale_factors, 2)
         for k in 1:n_factors
             factor = scale_factors[:, k] # copy necessary due to in-place mutation

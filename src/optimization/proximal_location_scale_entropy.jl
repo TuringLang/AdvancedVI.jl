@@ -33,12 +33,12 @@ stepsize_from_optimizer_state(rule::Descent, ::Any) = rule.eta
 
 function stepsize_from_optimizer_state(::DoG, state)
     _, v, r = state
-    return r / sqrt(v)
+    return iszero(v) ? zero(v) : r / sqrt(v)
 end
 
 function stepsize_from_optimizer_state(::DoWG, state)
     _, v, r = state
-    return r * r / sqrt(v)
+    return iszero(v) ? zero(v) : r * r / sqrt(v)
 end
 
 function apply(

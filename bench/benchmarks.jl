@@ -2,7 +2,6 @@ using ADTypes
 using AdvancedVI
 using BenchmarkTools
 using Distributions
-using DistributionsAD
 using DifferentiationInterface  # provides AbstractPPL.prepare for non-Mooncake, non-ForwardDiff backends
 using Enzyme, ForwardDiff, Mooncake, ReverseDiff
 using FillArrays
