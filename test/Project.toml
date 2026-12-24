@@ -35,7 +35,10 @@ Functors = "0.4.5, 0.5"
 LinearAlgebra = "1"
 LogDensityProblems = "2.1.1"
 Mooncake = "0.4, 0.5"
-Optimisers = "0.2.16, 0.3, 0.4"
+# FluxML/Optimisers.jl#262 (0.4.13) breaks ReverseDiff through `destructure`'s
+# `Restructure` for any array of two or more dimensions, as in full-rank VI.
+# Drop once fixed upstream.
+Optimisers = "0.2.16, 0.3, 0.4 - 0.4.12"
 PDMats = "0.11.7"
 Pkg = "1"
 Random = "1"
