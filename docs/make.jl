@@ -25,7 +25,6 @@ makedocs(;
             "Basic Example" => "tutorials/basic.md",
             "Scaling to Large Datasets" => "tutorials/subsampling.md",
             "Stan Models" => "tutorials/stan.md",
-            "Normalizing Flows" => "tutorials/flows.md",
             "Dealing with Constrained Posteriors" => "tutorials/constrained.md",
         ],
         "Algorithms" => [
