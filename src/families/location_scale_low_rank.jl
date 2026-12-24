@@ -2,10 +2,11 @@
 """
     MvLocationScaleLowRank(location, scale_diag, scale_factors, dist)
 
-Gaussian variational family with diagonal-plus-low-rank covariance.
+Variational family with a covariance in the form of a diagonal matrix plus a squared low-rank matrix.
 The rank is given by `size(scale_factors, 2)`.
 
-It represents a Gaussian distribution with the following sampling path:
+It generally represents any distribution for which the sampling path can be
+represented as follows:
 ```julia
   d = length(location)
   r = size(scale_factors, 2)
@@ -14,25 +15,17 @@ It represents a Gaussian distribution with the following sampling path:
   z = scale_diag.*u_diag + scale_factors*u_factors + location
 ```
 
-The base distribution `dist` must be univariate Gaussian.
+`entropy` and `logpdf` are available only when `dist` is a `Normal` or `NormalCanon`
+distribution. For other base distributions, the low-rank term produces a
+convolution whose density is not implemented.
 """
 struct MvLocationScaleLowRank{
-    D<:Union{Normal,NormalCanon},L,SD<:AbstractVector,SF<:AbstractMatrix
+    D<:ContinuousDistribution,L,SD<:AbstractVector,SF<:AbstractMatrix
 } <: ContinuousMultivariateDistribution
     location::L
     scale_diag::SD
     scale_factors::SF
     dist::D
-end
-
-function MvLocationScaleLowRank(
-    location, scale_diag, scale_factors, dist::ContinuousDistribution
-)
-    throw(
-        ArgumentError(
-            "`MvLocationScaleLowRank` requires a Gaussian base distribution; got $(typeof(dist)).",
-        ),
-    )
 end
 
 Functors.@functor MvLocationScaleLowRank (location, scale_diag, scale_factors)
@@ -43,7 +36,7 @@ Base.size(q::MvLocationScaleLowRank) = size(q.location)
 
 Base.eltype(::Type{<:MvLocationScaleLowRank{D,L,SD,SF}}) where {D,L,SD,SF} = eltype(L)
 
-function StatsBase.entropy(q::MvLocationScaleLowRank{<:Normal})
+function StatsBase.entropy(q::MvLocationScaleLowRank{<:Union{Normal,NormalCanon}})
     (; location, scale_diag, scale_factors, dist) = q
     n_dims = length(location)
     scale_diag2 = scale_diag .* scale_diag
@@ -58,7 +51,7 @@ function StatsBase.entropy(q::MvLocationScaleLowRank)
 end
 
 function Distributions.logpdf(
-    q::MvLocationScaleLowRank{<:Normal},
+    q::MvLocationScaleLowRank{<:Union{Normal,NormalCanon}},
     z::AbstractVector{<:Real};
     non_differentiable::Bool=false,
     non_differntiable::Union{Nothing,Bool}=nothing,
