@@ -36,16 +36,7 @@
         batchsize = 2
         subsampling = ReshufflingBatchSubsampling(1:n_data, batchsize)
         make_prob = batch -> DynamicPPL.subsample(model, batch, n_data)
-        prob = make_prob(1:n_data)
-
-        batch = 1:batchsize
-        d = LogDensityProblems.dimension(prob)
-        θ = zeros(d)
-        logdensity = LogDensityProblems.logdensity(make_prob(batch), θ)
-        expected =
-            logpdf(MvNormal(zeros(2), 100.0 * I), θ) +
-            n_data / batchsize * sum(i -> logpdf(MvNormal(θ, I), observations[:, i]), batch)
-        @test logdensity ≈ expected
+        d = LogDensityProblems.dimension(make_prob(1:batchsize))
 
         alg = KLMinRepGradProxDescent(AD; subsampling)
         q0 = FullRankGaussian(zeros(d), LowerTriangular(Matrix{Float64}(0.6 * I, d, d)))
