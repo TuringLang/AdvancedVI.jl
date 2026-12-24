@@ -6,9 +6,10 @@
 
         x = ones(realtype, 2)
         opt_st = Optimisers.setup(rule, x)
+        x_prev = copy(x)
         opt_st, x′ = Optimisers.update!(opt_st, x, zeros(realtype, 2))
 
-        @test x′ == x
+        @test x′ == x_prev
         @test all(isfinite, x′)
     end
 
