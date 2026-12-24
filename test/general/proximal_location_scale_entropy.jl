@@ -55,3 +55,11 @@
         end
     end
 end
+
+@testset "zero initial gradient $(rule)" for rule in [DoG(), DoWG()]
+    q = MeanFieldGaussian(zeros(2), Diagonal(ones(2)))
+    params, re = Optimisers.destructure(q)
+    opt_st = Optimisers.setup(rule, params)
+    @test AdvancedVI.apply(ProximalLocationScaleEntropy(), typeof(q), opt_st, params, re) ==
+        params
+end
