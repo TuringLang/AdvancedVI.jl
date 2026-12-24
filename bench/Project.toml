@@ -30,7 +30,10 @@ ForwardDiff = "0.10, 1"
 InteractiveUtils = "1"
 LogDensityProblems = "2"
 Mooncake = "0.4.5, 0.5"
-Optimisers = "0.3, 0.4"
+# FluxML/Optimisers.jl#262 (0.4.13) breaks ReverseDiff through `destructure`'s
+# `Restructure` for any array of two or more dimensions, as in full-rank VI.
+# Drop once fixed upstream.
+Optimisers = "0.3, 0.4 - 0.4.12"
 Random = "1"
 ReverseDiff = "1"
 SimpleUnPack = "1"
